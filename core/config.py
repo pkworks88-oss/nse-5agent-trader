@@ -26,7 +26,7 @@ class DeskConfig:
     margin_pct: float = 1.0
     breaker_liquidates: bool = True
     basket_floor: bool = True
-    session_end_ist: tuple = (15, 30)
+    session_end_ist: tuple = (15, 45)
     entry_cutoff_ist: tuple = (15, 0)
     eod_squareoff_ist: tuple = (15, 15)
 
@@ -128,7 +128,6 @@ ENTRY_CUTOFF_IST_MINUTE: int = 0
 EOD_SQUAREOFF_IST_HOUR: int = 15
 EOD_SQUAREOFF_IST_MINUTE: int = 15
 
-# NSE Dec 7, 2026 timing constants
 NSE_CASH_CLOSE_IST: tuple = (15, 30)
 NSE_CAS_END_IST: tuple = (15, 45)
 NSE_FNO_CLOSE_IST: tuple = (15, 45)
@@ -161,7 +160,6 @@ FNO_EXPIRY_NO_BUY_IST: tuple = (13, 30)
 FALLBACK_VIX: float = 14.0
 GOLD_IMPORT_DUTY_FACTOR: float = 1.06
 
-# Self-learning shadow-promotion guardrails
 SHADOW_MIN_SAMPLES: int = 20
 SHADOW_MIN_PF_IMPROVEMENT: float = 0.15
 SHADOW_QUARANTINE_WIN_RATE: float = 25.0

@@ -1,7 +1,6 @@
 from typing import Any, Dict, List
 from core.config import GRADUATION_MIN_CLOSED_TRADES, GRADUATION_MIN_PROFIT_FACTOR
 
-
 def _calc_trust_from_trades(subset: List[Dict[str, Any]], role_mode: str = "SCOUT") -> Dict[str, Any]:
     if not subset:
         return {"trust_score": 50, "delta": 0.0, "win_rate": 0.0, "avg_r": 0.0, "closed_count": 0, "wins": 0, "losses": 0, "realized_net_pnl": 0.0}
@@ -18,17 +17,24 @@ def _calc_trust_from_trades(subset: List[Dict[str, Any]], role_mode: str = "SCOU
     elif role_mode == "EXECUTION_WATCHDOG":
         full_sl_losses = sum(1 for t in subset if str(t.get("status", "")).upper() == "SL_HIT" and float(t.get("pnl", 0) or 0) < 0)
         protected_exits = sum(1 for t in subset if any(k in str(t.get("status", "")).upper() for k in ("TARGET", "TRAILING", "FLOOR")))
-        raw_trust = 50.0 + (protected_exits * 2.0) - (full_sl_losses * 2.5) + (avg_r_clamped * 4.0)
+        total_charges = sum(abs(float(t.get("charges_slippage", 0) or 0)) for t in subset)
+        gross_wins = sum(max(0.0, float(t.get("gross_pnl", t.get("pnl", 0)) or 0)) for t in subset)
+        cost_ratio = total_charges / max(gross_wins, 1.0)
+        cost_penalty = min(25.0, max(0.0, (cost_ratio - 0.15) * 12.0))
+        raw_trust = 50.0 + (protected_exits * 1.8) - (full_sl_losses * 2.5) + (avg_r_clamped * 4.5) - cost_penalty
     else:
         raw_trust = 50.0 + (wins * 2.0) - (losses * 2.2) + (avg_r_clamped * 5.0)
 
     trust = int(round(max(35.0, min(98.0, raw_trust))))
-    return {"trust_score": trust, "delta": round(trust - 50.0, 1), "win_rate": round((wins / len(subset)) * 100.0, 1), "avg_r": round(avg_r_raw, 2), "closed_count": len(subset), "wins": wins, "losses": losses, "realized_net_pnl": net_pnl}
-
+    return {
+        "trust_score": trust, "delta": round(trust - 50.0, 1),
+        "win_rate": round((wins / len(subset)) * 100.0, 1), "avg_r": round(avg_r_raw, 2),
+        "closed_count": len(subset), "wins": wins, "losses": losses, "realized_net_pnl": net_pnl,
+    }
 
 def compute_desk_and_agent_trust(trades: List[Dict[str, Any]]) -> Dict[str, Any]:
     closed_all = [t for t in trades if str(t.get("status", "")).upper() != "OPEN"]
-    v48_closed = [t for t in closed_all if str(t.get("version", "")).lower() == "v4.8"]
+    v48_closed = [t for t in closed_all if str(t.get("version", "")).lower() in ("v4.8", "v4.9")]
 
     agent_specs = [
         ("AG1_LOW_RISK", "LOW", "Low-Risk Scout", "SCOUT"),
@@ -75,7 +81,7 @@ def compute_desk_and_agent_trust(trades: List[Dict[str, Any]]) -> Dict[str, Any]
     mae_vals = [float(t.get("mae_pct", 0) or 0) for t in closed_all if float(t.get("mae_pct", 0) or 0) != 0]
 
     return {
-        "schema_scope": "v4.8",
+        "schema_scope": "v4.9",
         "total_closed_count": len(closed_all),
         "v48_closed_count": len(v48_closed),
         "composite_trust": composite_trust,

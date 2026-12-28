@@ -1,7 +1,6 @@
 """Expanded 20-item Commodity universe & proxy mapping for V4.9."""
 from typing import Any, Dict, List, Tuple
 
-# (yf_ticker, kind, default_ltp, sector, tier, lot_size, beta, feed_mode)
 COMMODITY_ITEMS: List[Dict[str, Any]] = [
     {"symbol": "GOLD MCX", "yf": "GC=F", "kind": "gold10", "ltp": 78420.0, "sector": "BULLION", "tier": "LOW", "lot_size": 1, "beta": 0.65, "proxy": True},
     {"symbol": "GOLDM MCX", "yf": "GC=F", "kind": "gold10", "ltp": 78420.0, "sector": "BULLION", "tier": "LOW", "lot_size": 1, "beta": 0.65, "proxy": True},

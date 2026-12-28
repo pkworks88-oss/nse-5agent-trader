@@ -1,9 +1,4 @@
-"""Offline Shadow-Learning & Gated Promotion Engine for V4.9.
-
-Evaluates closed-trade attribution by desk & agent, quarantines chronic bleeders
-(e.g., AG2_MID_RISK when win rate is below threshold), and proposes a shadow
-`desk_settings` update. Never mutates live broker execution automatically.
-"""
+"""Offline Shadow-Learning & Gated Promotion Engine for V4.9."""
 import json
 from pathlib import Path
 from typing import Any, Dict, List
