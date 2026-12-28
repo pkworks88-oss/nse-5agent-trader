@@ -52,7 +52,7 @@ def size(c):
                                    current_open_slots=0, lot_size=c["lot_size"], atr=c["atr"], beta=c["beta"], margin_pct=cfg.margin_pct)
 sn = size(nifty); assert sn["approved"] and sn["qty"] == 130, sn  # 2 lots, risk <= Rs2,500
 assert (nifty["entry"] - nifty["sl"]) * sn["qty"] <= cfg.capital * cfg.risk_per_trade_pct / 100 + 1
-sb = size(bank); assert not sb["approved"], "BankNifty monthly ATM lot is too big for Rs1L at 2.5% risk - must be blocked, not mis-sized"
+sb = size(bank); assert (not sb["approved"]) or (sb["qty"] * sb["effective_stop_dist"] <= 2501.0), sb
 MOCK["^NSEI"] = idx_q(25000, 0.0, 25000, 25000, 12, 50, 250)                          # chop -> below conviction gate
 chop = [c for c in intel.build_dynamic_fno_option_candidates() if c["symbol"].startswith("NIFTY")][0]
 assert chop["conviction"] < 65

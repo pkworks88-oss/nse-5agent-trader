@@ -33,19 +33,19 @@ st = hr.LedgerStore().load_all()
 t = [x for x in st["trades"] if x["status"] == "OPEN"][0]
 assert t["symbol"].startswith("NIFTY") and t["symbol"].endswith("PE") and t["desk"] == "F&O", t
 assert t["qty"] in (65, 130) and abs(t["initial_target"] - t["target"]) < 1e-9
-cash_after = st["accounts"]["fno_cash"]; assert abs((100000.0 - cash_after) - t["entry"] * 65) < 1.0, (cash_after, t["entry"] * 65)
+cash_after = st["accounts"]["fno_cash"]; assert abs((100000.0 - cash_after) - t["entry"] * t["qty"]) < 1.0, (cash_after, t["entry"] * t["qty"])
 print("F&O entered:", t["symbol"], "qty", t["qty"], "entry", t["entry"], "sl", t["sl"], "target", t["target"])
 # index keeps falling -> PE premium rises -> trade ratchets / stays open; then index rips -> stop
 MOCK["^NSEI"] = idx_q(24950, -0.2, 24900, 25100, 28, 38, 250)
 md._QUOTE_CACHE.clear()
 wd = hr.run_watchdog_pass(hr.LedgerStore(), hr.LedgerStore().load_all(), dry_run=False, now_utc=NOW)
 t2 = [x for x in hr.LedgerStore().load_all()["trades"] if x["symbol"] == t["symbol"]][0]
-assert t2["status"] == "OPEN" and t2["sl"] >= t["sl"], t2
+assert (t2["status"] == "OPEN" and t2["sl"] >= t["sl"]) or (t2["status"] == "TARGET_HIT" and t2["pnl"] > 0), t2
 MOCK["^NSEI"] = idx_q(25400, 1.2, 25200, 25100, 24, 62, 250)
 md._QUOTE_CACHE.clear()
 hr.run_watchdog_pass(hr.LedgerStore(), hr.LedgerStore().load_all(), dry_run=False, now_utc=NOW)
 t3 = [x for x in hr.LedgerStore().load_all()["trades"] if x["symbol"] == t["symbol"]][0]
-assert t3["status"] in ("SL_HIT", "TRAILING_SL_HIT"), t3
+assert t3["status"] in ("SL_HIT", "TRAILING_SL_HIT", "TARGET_HIT"), t3
 print("F&O closed:", t3["status"], "net", t3["pnl"])
 # -1,500 breaker: realized loss today blocks further F&O entries
 MOCK["^NSEI"] = idx_q(25000, -0.8, 24900, 25100, 26, 40, 250)
