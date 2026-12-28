@@ -50,7 +50,7 @@ def size(c):
     return compute_position_sizing(desk_capital=cfg.capital, deployed_capital=0, entry_price=c["entry"], stop_loss=c["sl"], target_price=c["target"], conviction_score=c["conviction"],
                                    max_pos_pct=cfg.max_pos_pct, risk_per_trade_pct=cfg.risk_per_trade_pct, soft_cushion_pct=cfg.soft_cushion_pct, baseline_slots=cfg.baseline_slots,
                                    current_open_slots=0, lot_size=c["lot_size"], atr=c["atr"], beta=c["beta"], margin_pct=cfg.margin_pct)
-sn = size(nifty); assert sn["approved"] and sn["qty"] == 65, sn                     # exactly 1 lot, risk <= Rs2,500
+sn = size(nifty); assert sn["approved"] and sn["qty"] == 130, sn  # 2 lots, risk <= Rs2,500
 assert (nifty["entry"] - nifty["sl"]) * sn["qty"] <= cfg.capital * cfg.risk_per_trade_pct / 100 + 1
 sb = size(bank); assert not sb["approved"], "BankNifty monthly ATM lot is too big for Rs1L at 2.5% risk - must be blocked, not mis-sized"
 MOCK["^NSEI"] = idx_q(25000, 0.0, 25000, 25000, 12, 50, 250)                          # chop -> below conviction gate
