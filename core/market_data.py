@@ -266,6 +266,13 @@ COMMODITY_PROXIES: Dict[str, tuple] = {
     "CRUDEOILM MCX": ("CL=F", "crude"),    # INR per barrel, lot = 10 barrels
 }
 
+try:
+    from core.commodity_catalog import COMMODITY_PROXIES as _CATALOG_COMMODITY_PROXIES
+    for _sym, _proxy in _CATALOG_COMMODITY_PROXIES.items():
+        COMMODITY_PROXIES.setdefault(_sym, _proxy)
+except Exception:
+    pass
+
 
 def _to_inr(kind: str, usd: Any, fx: Any) -> Any:
     if kind == "crude":
