@@ -58,12 +58,25 @@ EQUITY_UNIVERSE: List[Dict[str, Any]] = [
     {"symbol": "PFC.NS", "desks": ["SWING"], "tier": "MID", "sector": "FINANCE", "beta": 1.34},
 ]
 
-COMMODITY_UNIVERSE: List[Dict[str, Any]] = [
-    {"symbol": "GOLDPETAL MCX", "desk": "COMMODITY", "tier": "MID", "sector": "BULLION", "lot_size": 1, "beta": 0.65},   # INR/gram, lot 1 g
-    {"symbol": "CRUDEOILM MCX", "desk": "COMMODITY", "tier": "HIGH", "sector": "ENERGY", "lot_size": 10, "beta": 1.15},  # INR/bbl, lot 10 bbl
-]
-
-
+try:
+    from core.commodity_catalog import COMMODITY_ITEMS as _COMMODITY_CATALOG_ITEMS
+    COMMODITY_UNIVERSE: List[Dict[str, Any]] = [
+        {
+            "symbol": item["symbol"],
+            "desk": "COMMODITY",
+            "tier": item.get("tier", "MID"),
+            "sector": item.get("sector", "COMMODITY"),
+            "lot_size": item.get("lot_size", 1),
+            "beta": item.get("beta", 1.0),
+        }
+        for item in _COMMODITY_CATALOG_ITEMS
+        if item.get("symbol")
+    ]
+except Exception:
+    COMMODITY_UNIVERSE: List[Dict[str, Any]] = [
+        {"symbol": "GOLDPETAL MCX", "desk": "COMMODITY", "tier": "MID", "sector": "BULLION", "lot_size": 1, "beta": 0.65},
+        {"symbol": "CRUDEOILM MCX", "desk": "COMMODITY", "tier": "HIGH", "sector": "ENERGY", "lot_size": 10, "beta": 1.15},
+    ]
 def check_earnings_hours(sym: str) -> int:
     if not _yf_allowed() or not sym.endswith(".NS"):
         return 360
