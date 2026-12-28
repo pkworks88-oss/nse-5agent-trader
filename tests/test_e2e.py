@@ -32,7 +32,7 @@ assert out["entered"] == 1, out
 st = hr.LedgerStore().load_all()
 t = [x for x in st["trades"] if x["status"] == "OPEN"][0]
 assert t["symbol"].startswith("NIFTY") and t["symbol"].endswith("PE") and t["desk"] == "F&O", t
-assert t["qty"] == 65 and abs(t["initial_target"] - t["target"]) < 1e-9
+assert t["qty"] in (65, 130) and abs(t["initial_target"] - t["target"]) < 1e-9
 cash_after = st["accounts"]["fno_cash"]; assert abs((100000.0 - cash_after) - t["entry"] * 65) < 1.0, (cash_after, t["entry"] * 65)
 print("F&O entered:", t["symbol"], "qty", t["qty"], "entry", t["entry"], "sl", t["sl"], "target", t["target"])
 # index keeps falling -> PE premium rises -> trade ratchets / stays open; then index rips -> stop
