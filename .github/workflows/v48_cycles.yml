@@ -1,12 +1,4 @@
-name: NSE V4.8 Trading Session (20s watchdog + 5/15-min cycles)
-
-# ONE long-running job per half-day instead of a new 5-minute job each time.
-#   * pip install happens once (not every 5 minutes)
-#   * the 20-second watchdog runs continuously (not only in the gaps between desk cycles)
-#   * cycles fire exactly on :00/:05/:10... (INTRADAY, FNO, COMMODITY) and :00/:15/:30/:45 (SWING)
-# GitHub caps a job at 6 h, so the day is split: morning 09:10-12:40 IST, afternoon 12:40-15:35 IST.
-# NOTE: free private repos only get 2,000 Actions minutes/month (this uses ~385 min per trading day).
-#       Use a PUBLIC repo (secrets stay secret, the ledger lives in Google Sheets) or run run_local_loop.py on your own PC/VPS.
+name: NSE V4.9 Trading Session (20s watchdog + 5/15-min cycles)
 
 on:
   workflow_dispatch:
@@ -24,17 +16,17 @@ on:
         required: true
         default: "false"
   schedule:
-    - cron: "40 3 * * 1-5"    # 09:10 IST  -> runs until 12:40 IST
-    - cron: "0 7 * * 1-5"     # 12:30 IST  -> queued behind the morning job, runs until 15:35 IST
+    - cron: "40 3 * * 1-5"    # 09:10 IST -> runs until 12:40 IST
+    - cron: "0 7 * * 1-5"     # 12:30 IST -> runs until 15:35 IST
 
 concurrency:
-  group: nse-v48-trading-session
+  group: nse-v49-trading-session-${{ github.event.schedule == '40 3 * * 1-5' && 'am' || 'pm' }}
   cancel-in-progress: false
 
 jobs:
   session:
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 225
     env:
       LIVE_MODE: "false"
       CAS_ENABLED: "true"
