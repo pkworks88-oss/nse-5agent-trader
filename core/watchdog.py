@@ -237,6 +237,20 @@ def evaluate_watchdog_positions(
                 if d2 == dk:
                     close_plan[i] = "CIRCUIT_BREAKER_SQUAREOFF"
 
+        # V4.9: force-close stale prior-day intraday trades (and optional commodity cutoff)
+    now_ist = datetime.now(timezone.utc) + timedelta(hours=5, minutes=30)
+    today_ist_str = now_ist.strftime("%Y-%m-%d")
+    now_hhmm = now_ist.hour * 60 + now_ist.minute
+    for i, dk in still_open.items():
+        if i in close_plan:
+            continue
+        tr_entry_ts = str(trades_out[i].get("timestamp", "") or "")
+        entry_date_str = tr_entry_ts[:10]
+        if dk == "intraday" and entry_date_str and entry_date_str < today_ist_str:
+            close_plan[i] = "EOD_SQUAREOFF"
+        elif dk == "commodity" and now_hhmm >= (23 * 60 + 30):
+            close_plan[i] = "EOD_SQUAREOFF"
+
     # (d) EOD square-off of all short-term desks (overrides everything)
     if is_eod:
         for i, dk in still_open.items():
